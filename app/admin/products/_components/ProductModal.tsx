@@ -1,8 +1,9 @@
 'use client';
 
-import type { Category, Product } from '@/lib/types';
+import type { Category, Product, ProductImage } from '@/lib/types';
 import { useState } from 'react';
 import ProductDetailsForm from './ProductDetailsForm';
+import ProductImages from './ProductImages';
 
 type Tab = 'details' | 'images' | 'variants';
 
@@ -22,6 +23,9 @@ const TABS: { key: Tab; label: string }[] = [
 export default function ProductModal({ product, categories, onClose, onSaved }: Props) {
   const [saved, setSaved] = useState<Product | null>(product);
   const [tab, setTab] = useState<Tab>('details');
+  const [images, setImages] = useState<ProductImage[]>(() =>
+    [...(product?.product_images ?? [])].sort((a, b) => a.display_order - b.display_order),
+  );
 
   return (
     <div
@@ -71,7 +75,9 @@ export default function ProductModal({ product, categories, onClose, onSaved }: 
               onCancel={onClose}
             />
           )}
-          {tab === 'images' && saved && <p className="text-sm text-neutral-500">Images tab comes in the next step.</p>}
+          {tab === 'images' && saved && (
+            <ProductImages productId={saved.id} images={images} setImages={setImages} onChanged={onSaved} />
+          )}
           {tab === 'variants' && saved && <p className="text-sm text-neutral-500">Variants tab comes in the step after.</p>}
         </div>
       </div>
