@@ -76,6 +76,14 @@ export interface OrderItem {
   quantity: number;
 }
 
+export interface Banner {
+  id: string;
+  image_url: string;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface Order {
   id: string;
   order_number: string;

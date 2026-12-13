@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { NextRequest, NextResponse } from 'next/server';
 
 const MAX_SIZE = 4 * 1024 * 1024;
-const FOLDERS = ['categories', 'brands', 'products'];
+const FOLDERS = ['categories', 'brands', 'products', 'banners'];
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export async function POST(request: NextRequest) {
