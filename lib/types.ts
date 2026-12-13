@@ -44,6 +44,7 @@ export interface Product {
   price: number;
   discount_percent: number;
   is_in_stock: boolean;
+  stock_quantity: number;
   is_featured: boolean;
   is_active: boolean;
   created_at: string;

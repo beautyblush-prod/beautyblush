@@ -40,7 +40,14 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     update.discount_percent = discount;
   }
 
-  if (body.is_in_stock !== undefined) update.is_in_stock = !!body.is_in_stock;
+  if (body.stock_quantity !== undefined) {
+    const stock = Math.floor(Number(body.stock_quantity));
+    if (!Number.isFinite(stock) || stock < 0) {
+      return NextResponse.json({ success: false, error: 'Stock must be 0 or more' }, { status: 400 });
+    }
+    update.stock_quantity = stock;
+    update.is_in_stock = stock > 0;
+  }
   if (body.is_featured !== undefined) update.is_featured = !!body.is_featured;
   if (body.is_active !== undefined) update.is_active = !!body.is_active;
 

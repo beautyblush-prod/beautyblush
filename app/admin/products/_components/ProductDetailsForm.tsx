@@ -25,7 +25,7 @@ export default function ProductDetailsForm({ product, categories, onSaved, onCan
     brand_id: product?.brand_id ?? '',
     price: product ? String(product.price) : '',
     discount_percent: product ? String(product.discount_percent) : '0',
-    is_in_stock: product?.is_in_stock ?? true,
+    stock_quantity: product ? String(product.stock_quantity) : '0',
     is_featured: product?.is_featured ?? false,
     is_active: product?.is_active ?? true,
   });
@@ -74,6 +74,11 @@ export default function ProductDetailsForm({ product, categories, onSaved, onCan
       setError('Discount must be between 0 and 100');
       return;
     }
+    const stock = Number(form.stock_quantity || 0);
+    if (!Number.isInteger(stock) || stock < 0) {
+      setError('Stock must be a whole number, 0 or more');
+      return;
+    }
 
     setSaving(true);
     const payload = {
@@ -84,7 +89,7 @@ export default function ProductDetailsForm({ product, categories, onSaved, onCan
       category_id: form.category_id || null,
       price,
       discount_percent: discount,
-      is_in_stock: form.is_in_stock,
+      stock_quantity: stock,
       is_featured: form.is_featured,
       is_active: form.is_active,
     };
@@ -193,6 +198,19 @@ export default function ProductDetailsForm({ product, categories, onSaved, onCan
       </div>
 
       <div>
+        <label className={labelClass}>Stock quantity</label>
+        <input
+          type="number"
+          min="0"
+          step="1"
+          value={form.stock_quantity}
+          onChange={e => setForm(f => ({ ...f, stock_quantity: e.target.value }))}
+          placeholder="0"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
         <label className={labelClass}>Description</label>
         <textarea
           rows={6}
@@ -204,14 +222,6 @@ export default function ProductDetailsForm({ product, categories, onSaved, onCan
       </div>
 
       <div className="flex flex-wrap gap-6">
-        <label className="flex items-center gap-2 text-sm text-neutral-700">
-          <input
-            type="checkbox"
-            checked={form.is_in_stock}
-            onChange={e => setForm(f => ({ ...f, is_in_stock: e.target.checked }))}
-          />
-          In stock
-        </label>
         <label className="flex items-center gap-2 text-sm text-neutral-700">
           <input
             type="checkbox"

@@ -38,6 +38,10 @@ export async function POST(request: NextRequest) {
   if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
     return NextResponse.json({ success: false, error: 'Discount must be between 0 and 100' }, { status: 400 });
   }
+  const stock = Math.floor(Number(body.stock_quantity ?? 0));
+  if (!Number.isFinite(stock) || stock < 0) {
+    return NextResponse.json({ success: false, error: 'Stock must be 0 or more' }, { status: 400 });
+  }
 
   const { data, error: dbError } = await getSupabaseAdmin()
     .from('products')
@@ -49,7 +53,8 @@ export async function POST(request: NextRequest) {
       category_id: body.category_id || null,
       price,
       discount_percent: discount,
-      is_in_stock: body.is_in_stock ?? true,
+      stock_quantity: stock,
+      is_in_stock: stock > 0,
       is_featured: body.is_featured ?? false,
       is_active: body.is_active ?? true,
     })

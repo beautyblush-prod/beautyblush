@@ -68,7 +68,7 @@ export default function AdminProductsPage() {
     });
   }, [products, categories, search, categoryFilter]);
 
-  async function patchProduct(id: string, body: Partial<Pick<Product, 'is_active' | 'is_in_stock'>>) {
+  async function patchProduct(id: string, body: Partial<Pick<Product, 'is_active'>>) {
     const res = await fetch(`/api/admin/products/${id}`, {
       method: 'PUT',
       headers: JSON_HEADERS,
@@ -219,14 +219,13 @@ export default function AdminProductsPage() {
                     </td>
 
                     <td className="px-4 py-3">
-                      <button
-                        onClick={() => patchProduct(product.id, { is_in_stock: !product.is_in_stock })}
-                        className={`rounded-full px-3 py-1 text-xs font-medium ${
-                          product.is_in_stock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                      <span
+                        className={`text-sm font-medium ${
+                          product.stock_quantity === 0 ? 'text-red-600' : 'text-neutral-900'
                         }`}
                       >
-                        {product.is_in_stock ? 'In stock' : 'Out of stock'}
-                      </button>
+                        {product.stock_quantity}
+                      </span>
                     </td>
 
                     <td className="px-4 py-3">
