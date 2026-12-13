@@ -3,8 +3,8 @@
 
 import type { Category, Product } from '@/lib/types';
 import { finalPrice } from '@/lib/types';
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ProductModal from './_components/ProductModal';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -18,6 +18,7 @@ export default function AdminProductsPage() {
   const [pageError, setPageError] = useState('');
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [deleteError, setDeleteError] = useState('');
+  const [modal, setModal] = useState<{ product: Product | null } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -112,12 +113,12 @@ export default function AdminProductsPage() {
             {filtered.length} of {products.length} product{products.length === 1 ? '' : 's'}
           </p>
         </div>
-        <Link
-          href="/admin/products/new"
+        <button
+          onClick={() => setModal({ product: null })}
           className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700"
         >
           + Add Product
-        </Link>
+        </button>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-3">
@@ -241,12 +242,12 @@ export default function AdminProductsPage() {
 
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
-                        <Link
-                          href={`/admin/products/${product.id}`}
+                        <button
+                          onClick={() => setModal({ product })}
                           className="rounded border border-neutral-200 px-2 py-1 text-xs text-neutral-600 hover:border-neutral-900 hover:text-neutral-900"
                         >
                           Edit
-                        </Link>
+                        </button>
                         <button
                           onClick={() => {
                             setDeleting(product);
@@ -265,6 +266,10 @@ export default function AdminProductsPage() {
           </tbody>
         </table>
       </div>
+
+      {modal && (
+        <ProductModal product={modal.product} categories={categories} onClose={() => setModal(null)} onSaved={load} />
+      )}
 
       {deleting && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4">

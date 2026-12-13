@@ -1,0 +1,80 @@
+'use client';
+
+import type { Category, Product } from '@/lib/types';
+import { useState } from 'react';
+import ProductDetailsForm from './ProductDetailsForm';
+
+type Tab = 'details' | 'images' | 'variants';
+
+interface Props {
+  product: Product | null; // null = adding a new product
+  categories: Category[];
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'details', label: 'Details' },
+  { key: 'images', label: 'Images' },
+  { key: 'variants', label: 'Variants' },
+];
+
+export default function ProductModal({ product, categories, onClose, onSaved }: Props) {
+  const [saved, setSaved] = useState<Product | null>(product);
+  const [tab, setTab] = useState<Tab>('details');
+
+  return (
+    <div
+      className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4"
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg bg-white">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+          <h3 className="text-base font-semibold text-neutral-900">{saved ? 'Edit Product' : 'Add Product'}</h3>
+          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-900">
+            ✕
+          </button>
+        </div>
+
+        <div className="flex border-b border-neutral-200 px-5">
+          {TABS.map(t => {
+            const locked = t.key !== 'details' && !saved;
+            return (
+              <button
+                key={t.key}
+                onClick={() => setTab(t.key)}
+                disabled={locked}
+                title={locked ? 'Save the product first' : ''}
+                className={`border-b-2 px-4 py-2 text-sm ${
+                  tab === t.key
+                    ? 'border-neutral-900 font-medium text-neutral-900'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-900'
+                } disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-neutral-500`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="overflow-y-auto p-5">
+          {tab === 'details' && (
+            <ProductDetailsForm
+              product={saved}
+              categories={categories}
+              onSaved={p => {
+                setSaved(p);
+                onSaved();
+              }}
+              onCancel={onClose}
+            />
+          )}
+          {tab === 'images' && saved && <p className="text-sm text-neutral-500">Images tab comes in the next step.</p>}
+          {tab === 'variants' && saved && <p className="text-sm text-neutral-500">Variants tab comes in the step after.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
