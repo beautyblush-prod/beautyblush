@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const { data, error: dbError } = await getSupabaseAdmin()
     .from('products')
     .select(
-      '*, brand:brands(id, name), category:categories(id, name, parent_id), product_images(id, image_url, display_order), product_variants(id, name, color_hex, is_in_stock, display_order)',
+      '*, brand:brands(id, name), category:categories(id, name, parent_id), product_images(id, image_url, display_order), product_variants(id, name, color_hex, is_in_stock, stock_quantity, display_order)',
     )
     .order('created_at', { ascending: false });
 

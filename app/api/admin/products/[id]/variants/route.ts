@@ -1,4 +1,5 @@
 import { requireAdmin } from '@/lib/admin-auth';
+import { syncProductStock } from '@/lib/product-stock';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -20,8 +21,12 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ success: false, error: 'Color must be like #FF5A8A' }, { status: 400 });
   }
 
-  const supabase = getSupabaseAdmin();
+  const stock = Math.floor(Number(body.stock_quantity ?? 0));
+  if (!Number.isFinite(stock) || stock < 0) {
+    return NextResponse.json({ success: false, error: 'Stock must be 0 or more' }, { status: 400 });
+  }
 
+  const supabase = getSupabaseAdmin();
   let displayOrder = Number(body.display_order);
   if (!Number.isFinite(displayOrder)) {
     const { data: last } = await supabase
@@ -40,7 +45,8 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       product_id: id,
       name,
       color_hex: colorHex,
-      is_in_stock: body.is_in_stock ?? true,
+      stock_quantity: stock,
+      is_in_stock: stock > 0,
       display_order: displayOrder,
     })
     .select()
@@ -51,5 +57,6 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     const message = dbError.code === '23503' ? 'Product not found' : dbError.message;
     return NextResponse.json({ success: false, error: message }, { status });
   }
+  await syncProductStock(supabase, id);
   return NextResponse.json({ success: true, data }, { status: 201 });
 }

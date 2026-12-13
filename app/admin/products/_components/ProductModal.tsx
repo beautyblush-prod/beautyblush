@@ -1,9 +1,10 @@
 'use client';
 
-import type { Category, Product, ProductImage } from '@/lib/types';
+import type { Category, Product, ProductImage, ProductVariant } from '@/lib/types';
 import { useState } from 'react';
 import ProductDetailsForm from './ProductDetailsForm';
 import ProductImages from './ProductImages';
+import ProductVariants from './ProductVariants';
 
 type Tab = 'details' | 'images' | 'variants';
 
@@ -26,6 +27,15 @@ export default function ProductModal({ product, categories, onClose, onSaved }: 
   const [images, setImages] = useState<ProductImage[]>(() =>
     [...(product?.product_images ?? [])].sort((a, b) => a.display_order - b.display_order),
   );
+  const [variants, setVariants] = useState<ProductVariant[]>(() =>
+    [...(product?.product_variants ?? [])].sort((a, b) => a.display_order - b.display_order),
+  );
+
+  // With variants, the product's stock is their total
+  const detailsProduct =
+    saved && variants.length > 0
+      ? { ...saved, stock_quantity: variants.reduce((sum, v) => sum + v.stock_quantity, 0) }
+      : saved;
 
   return (
     <div
@@ -66,7 +76,8 @@ export default function ProductModal({ product, categories, onClose, onSaved }: 
         <div className="overflow-y-auto p-5">
           {tab === 'details' && (
             <ProductDetailsForm
-              product={saved}
+              product={detailsProduct}
+              hasVariants={variants.length > 0}
               categories={categories}
               onSaved={p => {
                 setSaved(p);
@@ -78,7 +89,9 @@ export default function ProductModal({ product, categories, onClose, onSaved }: 
           {tab === 'images' && saved && (
             <ProductImages productId={saved.id} images={images} setImages={setImages} onChanged={onSaved} />
           )}
-          {tab === 'variants' && saved && <p className="text-sm text-neutral-500">Variants tab comes in the step after.</p>}
+          {tab === 'variants' && saved && (
+            <ProductVariants productId={saved.id} variants={variants} setVariants={setVariants} onChanged={onSaved} />
+          )}
         </div>
       </div>
     </div>

@@ -13,9 +13,10 @@ interface Props {
   categories: Category[];
   onSaved: (product: Product) => void;
   onCancel: () => void;
+  hasVariants: boolean;
 }
 
-export default function ProductDetailsForm({ product, categories, onSaved, onCancel }: Props) {
+export default function ProductDetailsForm({ product, categories, onSaved, onCancel, hasVariants }: Props) {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [form, setForm] = useState({
     name: product?.name ?? '',
@@ -206,8 +207,12 @@ export default function ProductDetailsForm({ product, categories, onSaved, onCan
           value={form.stock_quantity}
           onChange={e => setForm(f => ({ ...f, stock_quantity: e.target.value }))}
           placeholder="0"
-          className={inputClass}
+          disabled={hasVariants}
+          className={`${inputClass} disabled:bg-neutral-100 disabled:text-neutral-500`}
         />
+        {hasVariants && (
+          <p className="mt-1 text-xs text-neutral-500">Total of the variants. Change it in the Variants tab.</p>
+        )}
       </div>
 
       <div>

@@ -31,6 +31,7 @@ export interface ProductVariant {
   name: string;
   color_hex: string | null;
   is_in_stock: boolean;
+  stock_quantity: number;
   display_order: number;
 }
 

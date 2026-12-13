@@ -1,4 +1,5 @@
 import { requireAdmin } from '@/lib/admin-auth';
+import { syncProductStock } from '@/lib/product-stock';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -26,7 +27,14 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     }
     update.color_hex = colorHex;
   }
-  if (body.is_in_stock !== undefined) update.is_in_stock = !!body.is_in_stock;
+  if (body.stock_quantity !== undefined) {
+    const stock = Math.floor(Number(body.stock_quantity));
+    if (!Number.isFinite(stock) || stock < 0) {
+      return NextResponse.json({ success: false, error: 'Stock must be 0 or more' }, { status: 400 });
+    }
+    update.stock_quantity = stock;
+    update.is_in_stock = stock > 0;
+  }
   if (body.display_order !== undefined) update.display_order = Number(body.display_order) || 0;
 
   const { data, error: dbError } = await getSupabaseAdmin()
@@ -43,6 +51,7 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
   if (!data) {
     return NextResponse.json({ success: false, error: 'Variant not found' }, { status: 404 });
   }
+  if (update.stock_quantity !== undefined) await syncProductStock(getSupabaseAdmin(), id);
   return NextResponse.json({ success: true, data });
 }
 
@@ -60,5 +69,7 @@ export async function DELETE(request: NextRequest, { params }: Ctx) {
   if (dbError) {
     return NextResponse.json({ success: false, error: dbError.message }, { status: 500 });
   }
+
+  await syncProductStock(getSupabaseAdmin(), id);
   return NextResponse.json({ success: true });
 }
