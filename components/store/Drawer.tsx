@@ -53,7 +53,7 @@ export default function Drawer({ open, onClose, categories }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className={`absolute inset-y-0 left-0 flex w-[85%] max-w-[380px] flex-col bg-ivory transition-transform duration-300 ease-out ${
+        className={`absolute inset-y-0 left-0 flex w-[85%] max-w-95 flex-col bg-ivory transition-transform duration-300 ease-out ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
