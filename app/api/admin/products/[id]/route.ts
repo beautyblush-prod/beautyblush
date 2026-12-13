@@ -68,9 +68,27 @@ export async function DELETE(request: NextRequest, { params }: Ctx) {
   if (error) return error;
   const { id } = await params;
 
-  const { error: dbError } = await getSupabaseAdmin().from('products').delete().eq('id', id);
+  const supabase = getSupabaseAdmin();
+
+  // Grab the image URLs first, the rows disappear with the product
+  const { data: images } = await supabase.from('product_images').select('image_url').eq('product_id', id);
+
+  const { error: dbError } = await supabase.from('products').delete().eq('id', id);
   if (dbError) {
     return NextResponse.json({ success: false, error: dbError.message }, { status: 500 });
   }
+
+  // Remove the files from Storage too (best effort)
+  const marker = '/product-images/';
+  const paths = (images ?? [])
+    .map(img => {
+      const idx = img.image_url.indexOf(marker);
+      return idx === -1 ? null : img.image_url.slice(idx + marker.length);
+    })
+    .filter((p): p is string => p !== null);
+  if (paths.length > 0) {
+    await supabase.storage.from('product-images').remove(paths);
+  }
+
   return NextResponse.json({ success: true });
 }
