@@ -156,7 +156,7 @@ export default function AdminProductsPage() {
       )}
 
       <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-190 text-left text-sm">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-4 py-3 font-medium">Product</th>
@@ -267,7 +267,7 @@ export default function AdminProductsPage() {
       </div>
 
       {deleting && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-6 text-center">
             <h3 className="mb-2 text-base font-semibold text-neutral-900">Delete “{deleting.name}”?</h3>
             <p className="mb-4 text-sm text-neutral-500">
