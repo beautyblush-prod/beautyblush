@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const MAX_SIZE = 4 * 1024 * 1024;
 const FOLDERS = ['categories', 'brands', 'products'];
+const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export async function POST(request: NextRequest) {
   const { error } = await requireAdmin(request);
@@ -19,8 +20,8 @@ export async function POST(request: NextRequest) {
   if (!FOLDERS.includes(folder)) {
     return NextResponse.json({ success: false, error: 'Invalid folder' }, { status: 400 });
   }
-  if (!file.type.startsWith('image/')) {
-    return NextResponse.json({ success: false, error: 'Only images are allowed' }, { status: 400 });
+  if (!TYPES.includes(file.type)) {
+    return NextResponse.json({ success: false, error: 'Only JPG, PNG or WebP images are allowed' }, { status: 400 });
   }
   if (file.size > MAX_SIZE) {
     return NextResponse.json({ success: false, error: 'Image must be under 4 MB' }, { status: 400 });
