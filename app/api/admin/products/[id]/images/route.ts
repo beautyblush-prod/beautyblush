@@ -44,6 +44,31 @@ export async function POST(request: NextRequest, { params }: Ctx) {
   return NextResponse.json({ success: true, data }, { status: 201 });
 }
 
+export async function PUT(request: NextRequest, { params }: Ctx) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+  const { id } = await params;
+
+  const body = await request.json();
+  const order: unknown = body.order;
+  if (!Array.isArray(order) || order.length === 0 || order.some(v => typeof v !== 'string')) {
+    return NextResponse.json({ success: false, error: 'order must be a list of image ids' }, { status: 400 });
+  }
+
+  const supabase = getSupabaseAdmin();
+  const results = await Promise.all(
+    (order as string[]).map((imageId, i) =>
+      supabase.from('product_images').update({ display_order: i }).eq('id', imageId).eq('product_id', id),
+    ),
+  );
+
+  const failed = results.find(r => r.error);
+  if (failed?.error) {
+    return NextResponse.json({ success: false, error: failed.error.message }, { status: 500 });
+  }
+  return NextResponse.json({ success: true });
+}
+
 // DELETE /api/admin/products/:id/images?imageId=...
 export async function DELETE(request: NextRequest, { params }: Ctx) {
   const { error } = await requireAdmin(request);
