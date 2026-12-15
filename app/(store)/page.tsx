@@ -1,4 +1,5 @@
 import BannerSlider from '@/components/store/BannerSlider';
+import BrandsRow from '@/components/store/BrandsRow';
 import CategoriesRow from '@/components/store/CategoriesRow';
 import FeaturedProducts from '@/components/store/FeaturedProducts';
 import type { CardProduct } from '@/components/store/ProductCard';
@@ -29,11 +30,19 @@ export default async function HomePage() {
     .order('created_at', { ascending: false })
     .limit(8);
 
+  const { data: brands } = await supabasePublic
+    .from('brands')
+    .select('id, name, slug, logo_url')
+    .eq('is_active', true)
+    .order('display_order')
+    .order('name');
+
   return (
     <>
       <BannerSlider banners={banners ?? []} />
       <CategoriesRow categories={categories ?? []} />
       <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
+      <BrandsRow brands={brands ?? []} />
     </>
   );
 }
