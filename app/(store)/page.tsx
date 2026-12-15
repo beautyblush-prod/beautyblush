@@ -1,6 +1,7 @@
 import BannerSlider from '@/components/store/BannerSlider';
 import BrandsRow from '@/components/store/BrandsRow';
 import CategoriesRow from '@/components/store/CategoriesRow';
+import FeaturesStrip from '@/components/store/FeaturesStrip';
 import FeaturedProducts from '@/components/store/FeaturedProducts';
 import type { CardProduct } from '@/components/store/ProductCard';
 import { supabasePublic } from '@/lib/supabase';
@@ -43,6 +44,7 @@ export default async function HomePage() {
       <CategoriesRow categories={categories ?? []} />
       <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
       <BrandsRow brands={brands ?? []} />
+      <FeaturesStrip />
     </>
   );
 }
