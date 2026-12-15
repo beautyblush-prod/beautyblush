@@ -1,3 +1,4 @@
+import Footer from '@/components/store/Footer';
 import Navbar from '@/components/store/Navbar';
 import { CartProvider } from '@/lib/cart-context';
 import { supabasePublic } from '@/lib/supabase';
@@ -16,6 +17,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     <CartProvider>
       <Navbar categories={data ?? []} />
       <main>{children}</main>
+      <Footer categories={(data ?? []).filter(c => !c.parent_id)} />
     </CartProvider>
   );
 }
