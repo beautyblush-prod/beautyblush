@@ -16,28 +16,38 @@ export default function BrandsRow({ brands }: { brands: Brand[] }) {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeader label="Trusted Names" title="Shop by Brand" />
 
-        <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+        {/* Desktop */}
+        <div className="hidden flex-wrap items-center justify-center gap-6 sm:flex">
           {brands.map(brand => (
-            <Link
-              key={brand.id}
-              href={`/products?brand=${brand.slug}`}
-              className="group flex h-20 w-36 items-center justify-center border border-line bg-white/50 p-4 transition-colors hover:border-gold sm:h-24 sm:w-44"
-            >
-              {brand.logo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={brand.logo_url}
-                  alt={brand.name}
-                  loading="lazy"
-                  className="max-h-full max-w-full object-contain opacity-70 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
-                />
-              ) : (
-                <span className="text-center font-display text-lg text-plum">{brand.name}</span>
-              )}
-            </Link>
+            <BrandCard key={brand.id} brand={brand} className="h-22.5 w-37.5" />
           ))}
+        </div>
+
+        {/* Mobile: swipeable, 3 rows */}
+        <div className="overflow-x-auto pb-2 scrollbar-none sm:hidden [&::-webkit-scrollbar]:hidden">
+          <div className="grid w-max auto-cols-22.5 grid-flow-col grid-rows-[repeat(3,90px)] gap-1">
+            {brands.map(brand => (
+              <BrandCard key={brand.id} brand={brand} className="h-full w-full" />
+            ))}
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function BrandCard({ brand, className }: { brand: Brand; className: string }) {
+  return (
+    <Link
+      href={`/products?brand=${brand.slug}`}
+      className={`flex items-center justify-center rounded-lg p-2 text-center transition-shadow duration-200 hover:shadow-md ${className}`}
+    >
+      {brand.logo_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={brand.logo_url} alt={brand.name} loading="lazy" className="max-h-full max-w-full object-contain" />
+      ) : (
+        <span className="font-display text-lg text-plum">{brand.name}</span>
+      )}
+    </Link>
   );
 }
