@@ -25,7 +25,9 @@ export default async function HomePage() {
 
   const { data: featured } = await supabasePublic
     .from('products')
-    .select('id, name, slug, price, discount_percent, is_in_stock, brands(name), product_images(image_url, display_order)')
+    .select(
+      'id, name, slug, price, discount_percent, is_in_stock, categories(name), product_variants(id), product_images(image_url, display_order)',
+    )
     .eq('is_active', true)
     .eq('is_featured', true)
     .order('created_at', { ascending: false })
