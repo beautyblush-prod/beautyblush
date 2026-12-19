@@ -48,7 +48,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
   };
 
   return (
-    <div className="group">
+    <div className="group border border-line p-3">
       <Link href={href} className="relative block aspect-4/5 overflow-hidden bg-blush-pale">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -65,7 +65,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
         )}
 
         {hasDiscount && (
-          <span className="absolute left-3 top-3 rounded-full bg-plum px-2.5 py-1 text-[11px] font-medium text-ivory">
+          <span className="absolute left-3 top-3 rounded-full bg-rose px-2.5 py-1 text-[11px] font-medium text-ivory">
             -{Math.round(product.discount_percent)}%
           </span>
         )}
@@ -75,11 +75,11 @@ export default function ProductCard({ product }: { product: CardProduct }) {
         {!product.is_in_stock ? (
           <span className={`${btn} cursor-not-allowed border-line text-muted`}>Out of stock</span>
         ) : hasVariants ? (
-          <Link href={href} className={`${btn} border-plum text-plum hover:bg-plum hover:text-ivory`}>
+          <Link href={href} className={`${btn} border-berry text-berry hover:bg-berry hover:text-ivory`}>
             Select options
           </Link>
         ) : (
-          <button onClick={handleAdd} className={`${btn} border-plum bg-plum text-ivory hover:bg-plum-hover`}>
+          <button onClick={handleAdd} className={`${btn} border-berry bg-berry text-ivory hover:bg-berry-hover`}>
             {added ? '✓ Added' : 'Add to cart'}
           </button>
         )}
@@ -93,7 +93,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
           {product.name}
         </h3>
         <p className="text-sm">
-          <span className="font-semibold text-plum">{pkr(finalPrice)}</span>
+          <span className={`font-semibold ${hasDiscount ? 'text-rose' : 'text-plum'}`}>{pkr(finalPrice)}</span>
           {hasDiscount && <span className="ml-2 text-xs text-muted line-through">{pkr(product.price)}</span>}
         </p>
       </Link>
