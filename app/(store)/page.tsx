@@ -3,6 +3,7 @@ import BrandsRow from '@/components/store/BrandsRow';
 import CategoriesRow from '@/components/store/CategoriesRow';
 import FeaturedProducts from '@/components/store/FeaturedProducts';
 import FeaturesStrip from '@/components/store/FeaturesStrip';
+import OnSaleProducts from '@/components/store/OnSaleProducts';
 import type { CardProduct } from '@/components/store/ProductCard';
 import { supabasePublic } from '@/lib/supabase';
 
@@ -33,6 +34,16 @@ export default async function HomePage() {
     .order('created_at', { ascending: false })
     .limit(8);
 
+  const { data: onSale } = await supabasePublic
+    .from('products')
+    .select(
+      'id, name, slug, price, discount_percent, is_in_stock, categories(name), product_variants(id), product_images(image_url, display_order)',
+    )
+    .eq('is_active', true)
+    .gt('discount_percent', 0)
+    .order('discount_percent', { ascending: false })
+    .limit(8);
+
   const { data: brands } = await supabasePublic
     .from('brands')
     .select('id, name, slug, logo_url')
@@ -44,6 +55,7 @@ export default async function HomePage() {
     <>
       <BannerSlider banners={banners ?? []} />
       <CategoriesRow categories={categories ?? []} />
+      <OnSaleProducts products={(onSale ?? []) as unknown as CardProduct[]} />
       <BrandsRow brands={brands ?? []} />
       <FeaturesStrip />
       <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
