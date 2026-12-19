@@ -1,14 +1,18 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ivory: #fbf7f2;
-  --color-blush: #f0b8b8;
-  --color-blush-pale: #f9e4e1;
+  --color-ivory: #ffffff;
+  --color-blush: #f3b5c3;
+  --color-blush-pale: #fde8ec;
   --color-plum: #4a2330;
   --color-plum-hover: #6b3045;
   --color-muted: #7a6670;
   --color-gold: #b8955a;
-  --color-line: #eadfd8;
+  --color-line: #f0e4e4;
+  --color-cream: #fff5f2;
+  --color-rose: #d94f70;
+  --color-berry: #8e2a52;
+  --color-berry-hover: #a63564;
 }
 
 @theme inline {
