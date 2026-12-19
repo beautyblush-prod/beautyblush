@@ -42,11 +42,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <BannerSlider banners={banners ?? []} />
       <CategoriesRow categories={categories ?? []} />
-      <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
       <BrandsRow brands={brands ?? []} />
       <FeaturesStrip />
+      <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
     </>
   );
 }
