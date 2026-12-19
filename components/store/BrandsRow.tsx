@@ -12,7 +12,7 @@ export default function BrandsRow({ brands }: { brands: Brand[] }) {
   if (brands.length === 0) return null;
 
   return (
-    <section className="border-t border-line bg-ivory">
+    <section className="bg-cream">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeader label="Trusted Names" title="Shop by Brand" />
 
@@ -25,7 +25,7 @@ export default function BrandsRow({ brands }: { brands: Brand[] }) {
 
         {/* Mobile: swipeable, 3 rows */}
         <div className="overflow-x-auto pb-2 scrollbar-none sm:hidden [&::-webkit-scrollbar]:hidden">
-          <div className="grid w-max auto-cols-22.5 grid-flow-col grid-rows-[repeat(3,90px)] gap-1">
+          <div className="grid w-max auto-cols-22.5 grid-flow-col grid-rows-[repeat(3,90px)] gap-2">
             {brands.map(brand => (
               <BrandCard key={brand.id} brand={brand} className="h-full w-full" />
             ))}
@@ -40,7 +40,7 @@ function BrandCard({ brand, className }: { brand: Brand; className: string }) {
   return (
     <Link
       href={`/products?brand=${brand.slug}`}
-      className={`flex items-center justify-center rounded-lg p-2 text-center transition-shadow duration-200 hover:shadow-md ${className}`}
+      className={`flex items-center justify-center p-2 text-center transition-opacity duration-200 hover:opacity-70 ${className}`}
     >
       {brand.logo_url ? (
         // eslint-disable-next-line @next/next/no-img-element
