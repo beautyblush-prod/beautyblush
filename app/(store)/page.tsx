@@ -1,6 +1,7 @@
 import BannerSlider from '@/components/store/BannerSlider';
 import BrandsRow from '@/components/store/BrandsRow';
 import CategoriesRow from '@/components/store/CategoriesRow';
+import CategoryProductRow from '@/components/store/CategoryProductRow';
 import FeaturedProducts from '@/components/store/FeaturedProducts';
 import FeaturesStrip from '@/components/store/FeaturesStrip';
 import NewArrivals from '@/components/store/NewArrivals';
@@ -61,6 +62,25 @@ export default async function HomePage() {
     .order('display_order')
     .order('name');
 
+  const { data: allCats } = await supabasePublic.from('categories').select('id, parent_id').eq('is_active', true);
+
+  const rowCandidates = await Promise.all(
+    (categories ?? []).slice(0, 4).map(async cat => {
+      const ids = [cat.id, ...(allCats ?? []).filter(c => c.parent_id === cat.id).map(c => c.id)];
+      const { data } = await supabasePublic
+        .from('products')
+        .select(
+          'id, name, slug, price, discount_percent, is_in_stock, categories(name), product_variants(id), product_images(image_url, display_order)',
+        )
+        .eq('is_active', true)
+        .in('category_id', ids)
+        .order('created_at', { ascending: false })
+        .limit(4);
+      return { category: cat, products: (data ?? []) as unknown as CardProduct[] };
+    }),
+  );
+  const categoryRows = rowCandidates.filter(r => r.products.length > 0).slice(0, 2);
+
   return (
     <>
       <BannerSlider banners={banners ?? []} />
@@ -69,6 +89,9 @@ export default async function HomePage() {
       <OnSaleProducts products={(onSale ?? []) as unknown as CardProduct[]} />
       <NewArrivals products={(newest ?? []) as unknown as CardProduct[]} />
       <BrandsRow brands={brands ?? []} />
+      {categoryRows.map((row, i) => (
+        <CategoryProductRow key={row.category.id} category={row.category} products={row.products} tinted={i === 1} />
+      ))}
       <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
     </>
   );
