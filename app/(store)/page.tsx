@@ -64,11 +64,11 @@ export default async function HomePage() {
   return (
     <>
       <BannerSlider banners={banners ?? []} />
+      <FeaturesStrip />
       <CategoriesRow categories={categories ?? []} />
       <OnSaleProducts products={(onSale ?? []) as unknown as CardProduct[]} />
       <NewArrivals products={(newest ?? []) as unknown as CardProduct[]} />
       <BrandsRow brands={brands ?? []} />
-      <FeaturesStrip />
       <FeaturedProducts products={(featured ?? []) as unknown as CardProduct[]} />
     </>
   );

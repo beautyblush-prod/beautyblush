@@ -18,25 +18,30 @@ const features = [
 
 export default function FeaturesStrip() {
   return (
-    <section className="border-y border-line">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-line px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6">
+    <section className="border-b border-line">
+      <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-line px-2 sm:px-6">
         {features.map(f => (
-          <div key={f.title} className="flex flex-col items-center px-6 py-8 text-center sm:py-10">
+          <div
+            key={f.title}
+            className="flex flex-col items-center justify-center gap-1 px-2 py-4 text-center sm:flex-row sm:gap-3 sm:px-6 sm:text-left"
+          >
             <svg
-              width="30"
-              height="30"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1"
+              strokeWidth="1.25"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-gold"
+              className="shrink-0 text-rose"
             >
               {f.icon}
             </svg>
-            <h3 className="mt-4 font-display text-xl text-plum">{f.title}</h3>
-            <p className="mt-1 text-sm text-muted">{f.text}</p>
+            <div>
+              <h3 className="text-[11px] font-medium text-plum sm:text-sm">{f.title}</h3>
+              <p className="hidden text-xs text-muted sm:block">{f.text}</p>
+            </div>
           </div>
         ))}
       </div>
