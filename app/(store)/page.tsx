@@ -42,6 +42,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <BannerSlider banners={banners ?? []} />
       <CategoriesRow categories={categories ?? []} />
       <BrandsRow brands={brands ?? []} />
       <FeaturesStrip />
