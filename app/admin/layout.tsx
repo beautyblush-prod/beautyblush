@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { label: 'Categories', href: '/admin/categories' },
   { label: 'Brands', href: '/admin/brands' },
   { label: 'Banners', href: '/admin/banners' },
+  { label: 'Promo Banners', href: '/admin/promo-banners' },
   { label: 'Settings', href: '/admin/settings' },
 ];
 
