@@ -31,7 +31,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
           {/* Logo: replace /public/logo.png when the client provides it */}
           <Link href="/" className="flex justify-center">
-            <Image src="/logo.avif" alt="Beauty Blush" width={160} height={48} priority className="h-10 w-auto" />
+            <Image src="/logo.png" alt="Beauty Blush" width={160} height={48} priority className="h-10 w-auto" />
           </Link>
 
           <div className="flex items-center justify-end gap-3">
