@@ -14,7 +14,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-ivory">
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-3 items-center px-4 sm:px-6">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
           <div className="flex justify-start">
             <button
               onClick={() => setOpen(true)}
@@ -31,7 +31,14 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
           {/* Logo: replace /public/logo.png when the client provides it */}
           <Link href="/" className="flex justify-center">
-            <Image src="/logo.png" alt="Beauty Blush" width={160} height={48} priority className="h-10 w-auto" />
+            <Image
+              src="/logo.png"
+              alt="Beauty Blush"
+              width={160}
+              height={48}
+              preload
+              className="h-8 w-auto max-w-full object-contain sm:h-10"
+            />
           </Link>
 
           <div className="flex items-center justify-end gap-3">
