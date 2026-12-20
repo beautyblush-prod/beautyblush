@@ -84,6 +84,15 @@ export interface Banner {
   created_at: string;
 }
 
+export interface PromoBanner {
+  id: string;
+  image_url: string;
+  link_url: string | null;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface Order {
   id: string;
   order_number: string;
