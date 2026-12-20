@@ -6,6 +6,7 @@ import FeaturedProducts from '@/components/store/FeaturedProducts';
 import FeaturesStrip from '@/components/store/FeaturesStrip';
 import NewArrivals from '@/components/store/NewArrivals';
 import OnSaleProducts from '@/components/store/OnSaleProducts';
+import PromoBanners from '@/components/store/PromoBanners';
 import type { CardProduct } from '@/components/store/ProductCard';
 import { supabasePublic } from '@/lib/supabase';
 
@@ -55,6 +56,12 @@ export default async function HomePage() {
     .order('created_at', { ascending: false })
     .limit(8);
 
+  const { data: promos } = await supabasePublic
+    .from('promo_banners')
+    .select('id, image_url, link_url')
+    .eq('is_active', true)
+    .order('display_order');
+
   const { data: brands } = await supabasePublic
     .from('brands')
     .select('id, name, slug, logo_url')
@@ -88,6 +95,7 @@ export default async function HomePage() {
       <CategoriesRow categories={categories ?? []} />
       <OnSaleProducts products={(onSale ?? []) as unknown as CardProduct[]} />
       <NewArrivals products={(newest ?? []) as unknown as CardProduct[]} />
+      <PromoBanners promos={promos ?? []} />
       <BrandsRow brands={brands ?? []} />
       {categoryRows.map((row, i) => (
         <CategoryProductRow key={row.category.id} category={row.category} products={row.products} tinted={i === 1} />
