@@ -9,6 +9,12 @@ export interface Variant {
   name: string;
   color_hex: string | null;
   stock_quantity: number;
+  options: Record<string, string>;
+}
+
+export interface Option {
+  name: string;
+  values: { value: string; color_hex: string | null }[];
 }
 
 interface Props {
@@ -21,31 +27,48 @@ interface Props {
     stock_quantity: number;
   };
   image: string | null;
+  options: Option[];
   variants: Variant[];
 }
 
 const label = 'text-[11px] font-medium uppercase tracking-[0.25em] text-muted';
 
-export default function BuyBox({ product, image, variants }: Props) {
+export default function BuyBox({ product, image, options, variants }: Props) {
   const { addItem } = useCart();
   const router = useRouter();
 
-  const [variantId, setVariantId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState(false);
 
   const hasVariants = variants.length > 0;
-  const variant = variants.find(v => v.id === variantId) ?? null;
+  const variant = options.every(o => selected[o.name])
+    ? (variants.find(v => options.every(o => v.options[o.name] === selected[o.name])) ?? null)
+    : null;
   const available = variant ? variant.stock_quantity : product.stock_quantity;
   const outOfStock = available <= 0;
   const finalPrice = product.price * (1 - product.discount_percent / 100);
 
-  const pickVariant = (id: string) => {
-    setVariantId(id === variantId ? null : id);
+  const pickValue = (type: string, value: string) => {
+    setSelected(prev => {
+      const next = { ...prev };
+      if (next[type] === value) delete next[type];
+      else next[type] = value;
+      return next;
+    });
     setQuantity(1);
     setError(false);
   };
+
+  // An option is available if some in-stock combination has it, given the other choices already made
+  const isAvailable = (type: string, value: string) =>
+    variants.some(
+      v =>
+        v.stock_quantity > 0 &&
+        v.options[type] === value &&
+        Object.entries(selected).every(([t, val]) => t === type || v.options[t] === val),
+    );
 
   const submit = () => {
     if (hasVariants && !variant) {
@@ -83,49 +106,55 @@ export default function BuyBox({ product, image, variants }: Props) {
   return (
     <div className="space-y-6">
       {hasVariants && (
-        <div>
-          <p className={label}>
-            Option
-            {variant && <span className="ml-2 normal-case tracking-normal text-plum">{variant.name}</span>}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3 p-1">
-            {variants.map(v => {
-              const selected = v.id === variantId;
-              const soldOut = v.stock_quantity <= 0;
+        <div className="space-y-5">
+          {options.map(opt => (
+            <div key={opt.name}>
+              <p className={label}>
+                {opt.name}
+                {selected[opt.name] && (
+                  <span className="ml-2 normal-case tracking-normal text-plum">{selected[opt.name]}</span>
+                )}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3 p-1">
+                {opt.values.map(v => {
+                  const isSelected = selected[opt.name] === v.value;
+                  const soldOut = !isAvailable(opt.name, v.value) && !isSelected;
 
-              if (v.color_hex) {
-                return (
-                  <button
-                    key={v.id}
-                    onClick={() => pickVariant(v.id)}
-                    disabled={soldOut}
-                    title={v.name}
-                    aria-label={v.name}
-                    aria-pressed={selected}
-                    style={{ backgroundColor: v.color_hex }}
-                    className={`h-9 w-9 rounded-full border border-line transition disabled:cursor-not-allowed disabled:opacity-30 ${
-                      selected ? 'ring-2 ring-plum ring-offset-2 ring-offset-ivory' : 'hover:scale-105'
-                    }`}
-                  />
-                );
-              }
+                  if (v.color_hex) {
+                    return (
+                      <button
+                        key={v.value}
+                        onClick={() => pickValue(opt.name, v.value)}
+                        disabled={soldOut}
+                        title={v.value}
+                        aria-label={v.value}
+                        aria-pressed={isSelected}
+                        style={{ backgroundColor: v.color_hex }}
+                        className={`h-9 w-9 rounded-full border border-line transition disabled:cursor-not-allowed disabled:opacity-30 ${
+                          isSelected ? 'ring-2 ring-plum ring-offset-2 ring-offset-ivory' : 'hover:scale-105'
+                        }`}
+                      />
+                    );
+                  }
 
-              return (
-                <button
-                  key={v.id}
-                  onClick={() => pickVariant(v.id)}
-                  disabled={soldOut}
-                  aria-pressed={selected}
-                  className={`border px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through ${
-                    selected ? 'border-plum bg-plum text-ivory' : 'border-line text-plum hover:border-plum'
-                  }`}
-                >
-                  {v.name}
-                </button>
-              );
-            })}
-          </div>
-          {error && <p className="mt-2 text-sm text-red-700">Please choose an option first.</p>}
+                  return (
+                    <button
+                      key={v.value}
+                      onClick={() => pickValue(opt.name, v.value)}
+                      disabled={soldOut}
+                      aria-pressed={isSelected}
+                      className={`border px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through ${
+                        isSelected ? 'border-plum bg-plum text-ivory' : 'border-line text-plum hover:border-plum'
+                      }`}
+                    >
+                      {v.value}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {error && <p className="text-sm text-red-700">Please choose all options first.</p>}
         </div>
       )}
 

@@ -1,4 +1,4 @@
-import BuyBox, { type Variant } from '@/components/store/BuyBox';
+import BuyBox, { type Option, type Variant } from '@/components/store/BuyBox';
 import ProductGallery from '@/components/store/ProductGallery';
 import { supabasePublic } from '@/lib/supabase';
 import Link from 'next/link';
@@ -14,6 +14,7 @@ interface ProductData {
   price: number;
   discount_percent: number;
   stock_quantity: number;
+  options: Option[];
   brands: { name: string; slug: string } | null;
   categories: { name: string; slug: string } | null;
   product_images: { id: string; image_url: string; display_order: number }[];
@@ -28,7 +29,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { data } = await supabasePublic
     .from('products')
     .select(
-      'id, name, slug, description, price, discount_percent, stock_quantity, brands(name, slug), categories(name, slug), product_images(id, image_url, display_order), product_variants(id, name, color_hex, stock_quantity, display_order)',
+      'id, name, slug, description, price, discount_percent, stock_quantity, options, brands(name, slug), categories(name, slug), product_images(id, image_url, display_order), product_variants(id, name, color_hex, options, stock_quantity, display_order)',
     )
     .eq('slug', slug)
     .eq('is_active', true)
@@ -107,6 +108,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               stock_quantity: product.stock_quantity,
             }}
             image={product.product_images[0]?.image_url ?? null}
+            options={product.options}
             variants={product.product_variants}
           />
 
