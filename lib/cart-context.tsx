@@ -25,6 +25,7 @@ type CartAction =
 interface CartContextValue {
   items: CartItem[];
   itemCount: number;
+  hydrated: boolean;
   totalAmount: number;
   addItem: (item: CartItem) => void;
   removeItem: (product_id: string, variant_id: string | null) => void;
@@ -82,6 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value: CartContextValue = {
     items,
     itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+    hydrated,
     totalAmount: items.reduce((sum, i) => sum + i.unit_price * i.quantity, 0),
     addItem: item => dispatch({ type: 'ADD_ITEM', payload: item }),
     removeItem: (product_id, variant_id) => dispatch({ type: 'REMOVE_ITEM', payload: { product_id, variant_id } }),
