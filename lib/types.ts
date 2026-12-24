@@ -25,11 +25,22 @@ export interface ProductImage {
   display_order: number;
 }
 
+export interface ProductOptionValue {
+  value: string;
+  color_hex: string | null;
+}
+
+export interface ProductOption {
+  name: string;
+  values: ProductOptionValue[];
+}
+
 export interface ProductVariant {
   id: string;
   product_id: string;
   name: string;
   color_hex: string | null;
+  options: Record<string, string>;
   is_in_stock: boolean;
   stock_quantity: number;
   display_order: number;
@@ -49,6 +60,7 @@ export interface Product {
   is_featured: boolean;
   is_active: boolean;
   created_at: string;
+  options: ProductOption[];
   brand?: Brand | null;
   category?: Category | null;
   product_images?: ProductImage[];
