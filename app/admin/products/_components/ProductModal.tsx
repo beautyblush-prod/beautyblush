@@ -1,6 +1,6 @@
 'use client';
 
-import type { Category, Product, ProductImage, ProductVariant } from '@/lib/types';
+import type { Category, Product, ProductImage, ProductOption, ProductVariant } from '@/lib/types';
 import { useState } from 'react';
 import ProductDetailsForm from './ProductDetailsForm';
 import ProductImages from './ProductImages';
@@ -30,6 +30,8 @@ export default function ProductModal({ product, categories, onClose, onSaved }: 
   const [variants, setVariants] = useState<ProductVariant[]>(() =>
     [...(product?.product_variants ?? [])].sort((a, b) => a.display_order - b.display_order),
   );
+
+  const [options, setOptions] = useState<ProductOption[]>(() => product?.options ?? []);
 
   // With variants, the product's stock is their total
   const detailsProduct =
@@ -90,7 +92,14 @@ export default function ProductModal({ product, categories, onClose, onSaved }: 
             <ProductImages productId={saved.id} images={images} setImages={setImages} onChanged={onSaved} />
           )}
           {tab === 'variants' && saved && (
-            <ProductVariants productId={saved.id} variants={variants} setVariants={setVariants} onChanged={onSaved} />
+            <ProductVariants
+              productId={saved.id}
+              options={options}
+              setOptions={setOptions}
+              variants={variants}
+              setVariants={setVariants}
+              onChanged={onSaved}
+            />
           )}
         </div>
       </div>
