@@ -84,7 +84,7 @@ export default function ReceiptUpload({ orderNumber, phone, method, total }: Pro
             type="file"
             accept="image/jpeg,image/png,image/webp,application/pdf"
             onChange={e => setFile(e.target.files?.[0] ?? null)}
-            className="w-full text-sm text-muted"
+            className="w-full cursor-pointer border border-dashed border-rose bg-cream p-3 text-sm text-muted file:mr-3 file:cursor-pointer file:border file:border-berry file:bg-white file:px-4 file:py-2 file:text-berry hover:file:bg-blush-pale"
           />
           {error && (
             <p role="alert" className="mt-2 text-rose">
