@@ -15,9 +15,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
   return (
     <CartProvider>
-      <Navbar categories={data ?? []} />
-      <main>{children}</main>
-      <Footer categories={(data ?? []).filter(c => !c.parent_id)} />
+      <div className="flex min-h-screen flex-col">
+        <Navbar categories={data ?? []} />
+        <main className="flex-1">{children}</main>
+        <Footer categories={(data ?? []).filter(c => !c.parent_id)} />
+      </div>
     </CartProvider>
   );
 }
