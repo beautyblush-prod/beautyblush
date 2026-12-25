@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { finalPrice } from '@/lib/types';
+import { normalizePhone } from '@/lib/utils';
 import { NextRequest, NextResponse } from 'next/server';
 
 interface CartItem {
@@ -13,9 +14,6 @@ const PAYMENT_METHODS = ['cod', 'bank', 'jazzcash'];
 const fail = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status });
 
 const round = (n: number) => Math.round(n * 100) / 100;
-
-// +923001234567, 00923001234567 and 0300 1234567 all become 03001234567
-const normalizePhone = (value: string) => value.replace(/\D/g, '').replace(/^(0092|92)(?=3)/, '0');
 
 export async function POST(request: NextRequest) {
   let body: any;
