@@ -16,11 +16,21 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ success: false, error: 'Invalid status' }, { status: 400 });
   }
 
-  const { data, error: dbError } = await getSupabaseAdmin()
+  const supabase = getSupabaseAdmin();
+
+  const { error: updateError } =
+    body.status === 'cancelled'
+      ? await supabase.rpc('cancel_order', { p_order_id: id })
+      : await supabase.from('orders').update({ status: body.status }).eq('id', id).neq('status', 'cancelled');
+
+  if (updateError) {
+    return NextResponse.json({ success: false, error: updateError.message }, { status: 500 });
+  }
+
+  const { data, error: dbError } = await supabase
     .from('orders')
-    .update({ status: body.status })
-    .eq('id', id)
     .select('id, order_number, status')
+    .eq('id', id)
     .maybeSingle();
 
   if (dbError) {
@@ -28,6 +38,9 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
   }
   if (!data) {
     return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
+  }
+  if (data.status !== body.status) {
+    return NextResponse.json({ success: false, error: 'A cancelled order cannot be reopened' }, { status: 400 });
   }
   return NextResponse.json({ success: true, data });
 }
